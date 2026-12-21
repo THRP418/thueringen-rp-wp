@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bot Dashboard • Moderation</title>
+  <style>
+    :root {
+      --bg: #0c0d14;
+      --surface: #141622;
+      --surface-2: #1b1e2e;
+      --border: #262a40;
+      --accent: #6655FF;
+      --accent-hover: #7b6cff;
+      --text: #f2f3f8;
+      --muted: #9aa0b8;
+      --warn: #f5b041;
+      --kick: #ff7b4a;
+      --ban: #ff4d6d;
+      --ok: #38d39f;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, rgba(102, 85, 255, 0.14), transparent 35%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), #4332d6);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 0 18px rgba(102, 85, 255, 0.4);
+    }
+
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .brand p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(56, 211, 159, 0.12);
+      border: 1px solid rgba(56, 211, 159, 0.3);
+      color: var(--ok);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 8px var(--ok);
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .stat-value.accent { color: var(--accent); }
+    .stat-value.warn { color: var(--warn); }
+    .stat-value.kick { color: var(--kick); }
+    .stat-value.ban { color: var(--ban); }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card h2 {
+      font-size: 17px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Form */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-warn { background: #c4831f; }
+    .btn-timeout { background: var(--accent); }
+    .btn-kick { background: #c9562c; }
+    .btn-ban { background: #c9324e; }
+
+    .btn-small {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-small:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    /* Tables & Logs */
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge.warn { background: rgba(245, 176, 65, 0.16); color: var(--warn); }
+    .badge.timeout { background: rgba(102, 85, 255, 0.18); color: var(--accent-hover); }
+    .badge.kick { background: rgba(255, 123, 74, 0.16); color: var(--kick); }
+    .badge.ban { background: rgba(255, 77, 109, 0.16); color: var(--ban); }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .log-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .log-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .log-time {
+      font-size: 11px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">⚡</div>
+        <div>
+          <h1>Bot Moderation Dashboard</h1>
+          <p>Verwarnungen, Kicks, Timeouts & Live-Logs</p>
+        </div>
+      </div>
+      <div class="status-badge">
+        <span class="dot"></span>
+        Bot Online (Demo)
+      </div>
+    </header>
+
+    <!-- Statistiken -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Verwarnungen</div>
+        <div class="stat-value warn" id="stat-warns">2</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Timeouts</div>
+        <div class="stat-value accent" id="stat-timeouts">1</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Kicks</div>
+        <div class="stat-value kick" id="stat-kicks">1</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Bans</div>
+        <div class="stat-value ban" id="stat-bans">0</div>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <!-- Aktionen -->
+      <section class="card">
+        <h2>Aktion ausführen</h2>
+        <div class="form-group">
+          <label for="userInput">Benutzername oder Discord-ID</label>
+          <input type="text" id="userInput" placeholder="z. B. Max#1234 oder 9876543210" />
+        </div>
+        <div class="form-group">
+          <label for="durationInput">Dauer (nur für Timeout)</label>
+          <select id="durationInput">
+            <option value="10 Min.">10 Minuten</option>
+            <option value="1 Std.">1 Stunde</option>
+            <option value="24 Std.">24 Stunden</option>
+            <option value="7 Tage">7 Tage</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="reasonInput">Grund</label>
+          <textarea id="reasonInput" placeholder="Kurzer Grund für die Maßnahme..."></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn-warn" onclick="runAction('warn')">⚠️ Verwarnen</button>
+          <button class="btn-timeout" onclick="runAction('timeout')">⏱ Timeout</button>
+          <button class="btn-kick" onclick="runAction('kick')">👢 Kick</button>
+          <button class="btn-ban" onclick="runAction('ban')">⛔ Ban</button>
+        </div>
+      </section>
+
+      <div class="stack">
+        <!-- Verwarnungen Tabelle -->
+        <section class="card">
+          <h2>
+            Aktive Verwarnungen
+            <span style="font-size: 12px; color: var(--muted);" id="warnCountText">2 Einträge</span>
+          </h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Grund</th>
+                  <th>Datum</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="warnTableBody">
+                <tr>
+                  <td><strong>Lukas_RP</strong></td>
+                  <td>Fail-RP im Funk</td>
+                  <td>21.12.2026</td>
+                  <td><button class="btn-small" onclick="removeWarn(this)">Löschen</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Tim_07</strong></td>
+                  <td>Spam im Chat</td>
+                  <td>20.12.2026</td>
+                  <td><button class="btn-small" onclick="removeWarn(this)">Löschen</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Logs -->
+        <section class="card">
+          <h2>Letzte Bot-Logs</h2>
+          <div class="log-list" id="logList">
+            <div class="log-item">
+              <div class="log-top">
+                <span class="badge kick">kick</span>
+                <span class="log-time">21.12.2026 • 14:52</span>
+              </div>
+              <strong>Noah_99</strong> wurde gekickt — Grund: Beleidigung
+            </div>
+            <div class="log-item">
+              <div class="log-top">
+                <span class="badge timeout">timeout</span>
+                <span class="log-time">21.12.2026 • 14:15</span>
+              </div>
+              <strong>Tim_07</strong> erhielt 1 Std. Timeout — Grund: Spam
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const stats = { warn: 2, timeout: 1, kick: 1, ban: 0 };
+
+    function updateStats() {
+      document.getElementById('stat-warns').textContent = stats.warn;
+      document.getElementById('stat-timeouts').textContent = stats.timeout;
+      document.getElementById('stat-kicks').textContent = stats.kick;
+      document.getElementById('stat-bans').textContent = stats.ban;
+      const rows = document.getElementById('warnTableBody').children.length;
+      document.getElementById('warnCountText').textContent = `${rows} Einträge`;
+    }
+
+    function runAction(type) {
+      const user = document.getElementById('userInput').value.trim();
+      const reason = document.getElementById('reasonInput').value.trim() || 'Kein Grund angegeben';
+      const duration = document.getElementById('durationInput').value;
+
+      if (!user) {
+        alert('Bitte gib zuerst einen Benutzernamen oder eine Discord-ID ein.');
+        return;
+      }
+
+      // HIER später deine echte Bot-API aufrufen:
+      // fetch('https://dein-bot-host/api/' + type, { method: 'POST', body: JSON.stringify({ user, reason, duration }) })
+
+      stats[type]++;
+
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('de-DE');
+      const timeStr = now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+
+      const labels = {
+        warn: `wurde verwarnt`,
+        timeout: `erhielt ${duration} Timeout`,
+        kick: `wurde gekickt`,
+        ban: `wurde gebannt`
+      };
+
+      const logItem = document.createElement('div');
+      logItem.className = 'log-item';
+      logItem.innerHTML = `
+        <div class="log-top">
+          <span class="badge ${type}">${type}</span>
+          <span class="log-time">${dateStr} • ${timeStr}</span>
+        </div>
+        <strong>${user}</strong> ${labels[type]} — Grund: ${reason}
+      `;
+      document.getElementById('logList').prepend(logItem);
+
+      if (type === 'warn') {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${user}</strong></td>
+          <td>${reason}</td>
+          <td>${dateStr}</td>
+          <td><button class="btn-small" onclick="removeWarn(this)">Löschen</button></td>
+        `;
+        document.getElementById('warnTableBody').prepend(tr);
+      }
+
+      document.getElementById('userInput').value = '';
+      document.getElementById('reasonInput').value = '';
+      updateStats();
+    }
+
+    function removeWarn(btn) {
+      btn.closest('tr').remove();
+      if (stats.warn > 0) stats.warn--;
+      updateStats();
+    }
+  </script>
+</body>
+</html>
